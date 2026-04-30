@@ -1,0 +1,39 @@
+<!--
+  Transpose controls template — for reference only.
+  The actual DOM is built dynamically by controls.js so it can be
+  driven by live metadata. This file documents the intended structure.
+-->
+<div id="praiseset-transpose-mount">
+  <div class="flex flex-col gap-3 py-3">
+
+    <!-- Pitch toggle + label -->
+    <div class="flex items-center gap-3">
+      <label class="flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
+        <input type="checkbox" id="pt-pitch-toggle" class="rounded" />
+        <span id="pt-pitch-label">Playing in G — shifted to A (+2 semitones)</span>
+      </label>
+    </div>
+
+    <!-- Pitch slider -->
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-gray-500 w-6 text-right">-12</span>
+      <input type="range" id="pt-pitch-slider" min="-12" max="12" step="1" value="2" class="flex-1" />
+      <span class="text-xs text-gray-500 w-6">+12</span>
+    </div>
+
+    <!-- Speed label -->
+    <div class="flex items-center gap-3">
+      <label class="text-sm font-medium" for="pt-speed-slider">
+        <span id="pt-speed-label">Speed: 100%</span>
+      </label>
+    </div>
+
+    <!-- Speed slider -->
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-gray-500 w-6 text-right">50%</span>
+      <input type="range" id="pt-speed-slider" min="50" max="200" step="5" value="100" class="flex-1" />
+      <span class="text-xs text-gray-500 w-6">2×</span>
+    </div>
+
+  </div>
+</div>

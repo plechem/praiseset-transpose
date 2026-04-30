@@ -1,0 +1,10 @@
+/*
+  Transpose controls styling.
+  Only Tailwind utility classes are used on elements — this file handles
+  anything not coverable by Tailwind alone (e.g. range input thumb styling).
+  Do NOT import a separate Tailwind build here; the host page's stylesheet applies.
+*/
+
+#praiseset-transpose-mount input[type="range"] {
+  accent-color: currentColor;
+}
