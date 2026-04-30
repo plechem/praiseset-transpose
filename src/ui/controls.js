@@ -46,11 +46,6 @@ function injectStyles() {
     #praiseset-transpose-mount .pt-label-muted {
       opacity: 0.4;
     }
-    @media (min-width: 1024px) {
-      #praiseset-transpose-mount {
-        grid-column: span 2;
-      }
-    }
   `
   document.head.appendChild(style)
 }
