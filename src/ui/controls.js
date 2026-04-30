@@ -1,4 +1,5 @@
 import { calculateSemitones } from '../core/pitchCalculator.js'
+import { parseKey, keyName } from '../core/keyParser.js'
 
 function injectStyles() {
   if (document.getElementById('pt-styles')) return
@@ -9,9 +10,14 @@ function injectStyles() {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
-      padding: 0.75rem 0;
+      padding: 0 0 0.75rem 0;
     }
-    @media (min-width: 640px) and (max-width: 1023px) {
+    @media (max-width: 767px) {
+      #praiseset-transpose-mount .pt-grid {
+        padding: 0;
+      }
+    }
+    @media (min-width: 640px) {
       #praiseset-transpose-mount .pt-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -19,8 +25,31 @@ function injectStyles() {
         align-items: start;
       }
     }
-    #praiseset-transpose-mount input[type="range"] {
-      accent-color: currentColor;
+    #praiseset-transpose-mount input[type="range"],
+    #praiseset-transpose-mount input[type="checkbox"] {
+      accent-color: #84cc16;
+    }
+    #praiseset-transpose-mount .pt-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    #praiseset-transpose-mount .pt-range-cap {
+      font-size: 0.75rem;
+      color: #6b7280;
+      width: 1.5rem;
+    }
+    #praiseset-transpose-mount .pt-label-detail {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: #9ca3af;
+    }
+    #praiseset-transpose-mount .pt-label-muted {
+      opacity: 0.4;
+    }
+    @media (min-width: 1024px) {
+      #praiseset-transpose-mount {
+        grid-column: span 2;
+      }
     }
   `
   document.head.appendChild(style)
@@ -68,7 +97,7 @@ function buildHTML({ semitones, pitchEnabled, hasMetadata, audioKey, selectedKey
     <div class="pt-grid">
 
       <div class="flex flex-col gap-2">
-        <label class="flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
+        <label class="flex items-center gap-2 cursor-pointer select-none pt-label">
           <input
             type="checkbox"
             id="pt-pitch-toggle"
@@ -79,7 +108,7 @@ function buildHTML({ semitones, pitchEnabled, hasMetadata, audioKey, selectedKey
           <span id="pt-pitch-label">${pitchLabel}</span>
         </label>
         <div class="flex items-center gap-3">
-          <span class="text-xs text-gray-500 w-6 text-right">-12</span>
+          <span class="pt-range-cap text-right">-12</span>
           <input
             type="range"
             id="pt-pitch-slider"
@@ -88,14 +117,14 @@ function buildHTML({ semitones, pitchEnabled, hasMetadata, audioKey, selectedKey
             class="flex-1"
             ${!hasMetadata ? 'disabled' : ''}
           />
-          <span class="text-xs text-gray-500 w-6">+12</span>
+          <span class="pt-range-cap">+12</span>
         </div>
       </div>
 
       <div class="flex flex-col gap-2">
-        <span class="text-sm font-medium" id="pt-speed-label">Speed: ${speedPct}%</span>
+        <span class="pt-label" id="pt-speed-label">Speed: ${speedPct}%</span>
         <div class="flex items-center gap-3">
-          <span class="text-xs text-gray-500 w-6 text-right">50%</span>
+          <span class="pt-range-cap text-right">50%</span>
           <input
             type="range"
             id="pt-speed-slider"
@@ -103,7 +132,7 @@ function buildHTML({ semitones, pitchEnabled, hasMetadata, audioKey, selectedKey
             value="${speedPct}"
             class="flex-1"
           />
-          <span class="text-xs text-gray-500 w-6">2×</span>
+          <span class="pt-range-cap">2×</span>
         </div>
       </div>
 
@@ -112,9 +141,11 @@ function buildHTML({ semitones, pitchEnabled, hasMetadata, audioKey, selectedKey
 }
 
 function buildPitchLabel(audioKey, selectedKey, semitones) {
-  if (semitones === 0) return `Playing in ${audioKey} — no shift needed`
-  const sign = semitones > 0 ? '+' : ''
-  return `Playing in ${audioKey} — shifted to ${selectedKey} (${sign}${semitones} semitones)`
+  if (semitones === 0) return `Playing in ${audioKey} <span class="pt-label-detail">(original key)</span>`
+  const abs = Math.abs(semitones)
+  const direction = semitones > 0 ? 'up' : 'down'
+  const unit = abs === 1 ? 'semitone' : 'semitones'
+  return `Playing in ${selectedKey} <span class="pt-label-detail">(${abs} ${unit} ${direction})</span>`
 }
 
 function bindEvents(mount, adapter) {
@@ -130,18 +161,32 @@ function bindEvents(mount, adapter) {
     adapter?.setSpeed(pct / 100)
   })
 
+  const audioKeyIndex = parseKey(mount.dataset.audioKey)
+
   pitchSlider?.addEventListener('input', () => {
     const val = parseInt(pitchSlider.value, 10)
-    const sign = val > 0 ? '+' : ''
-    pitchLabel.textContent = val === 0
-      ? 'No pitch shift'
-      : `Manual shift: ${sign}${val} semitones`
+    const abs = Math.abs(val)
+    const direction = val > 0 ? 'up' : 'down'
+    const unit = abs === 1 ? 'semitone' : 'semitones'
+    const resultKey = audioKeyIndex !== null ? keyName(audioKeyIndex + val) : null
+    if (val === 0) {
+      pitchLabel.innerHTML = resultKey
+        ? `Playing in ${resultKey} <span class="pt-label-detail">(original key)</span>`
+        : 'No pitch shift'
+    } else {
+      pitchLabel.innerHTML = resultKey
+        ? `Playing in ${resultKey} <span class="pt-label-detail">(${abs} ${unit} ${direction})</span>`
+        : `${abs} ${unit} ${direction}`
+    }
     adapter?.setPitch(val)
   })
+
+  pitchLabel?.classList.toggle('pt-label-muted', !pitchToggle?.checked)
 
   pitchToggle?.addEventListener('change', () => {
     const active = pitchToggle.checked
     if (pitchSlider) pitchSlider.disabled = !active
+    pitchLabel?.classList.toggle('pt-label-muted', !active)
     adapter?.setEnabled(active)
     if (active) {
       adapter?.setPitch(parseInt(pitchSlider?.value ?? '0', 10))

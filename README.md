@@ -16,7 +16,7 @@ Controls are injected directly into the Praiseset song panel and styled to match
 
 ## Installation
 
-Install from the [Chrome Web Store](#) *(link coming once approved)*.
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/gjbnnmjhihlhdcmhdghacpldgladcoef/).
 
 ## Building from source
 

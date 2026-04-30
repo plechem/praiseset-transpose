@@ -1,11 +1,29 @@
 import { defineConfig } from 'vite'
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, readdirSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import webExtension from 'vite-plugin-web-extension'
 
-// Copy the Rubber Band WASM binary to the extension root on each sub-build.
-// The content script fetches it via chrome.runtime.getURL('rubberband.wasm').
-// Copy errors are swallowed — if the file is already in place from a prior
-// build or manual copy, that is fine.
+function copyDirSafe(src, dest) {
+  try { mkdirSync(dest, { recursive: true }) } catch {}
+  for (const entry of readdirSync(src, { withFileTypes: true })) {
+    const srcPath = join(src, entry.name)
+    const destPath = join(dest, entry.name)
+    try {
+      if (entry.isDirectory()) copyDirSafe(srcPath, destPath)
+      else copyFileSync(srcPath, destPath)
+    } catch {}
+  }
+}
+
+// Replaces Vite's built-in public/ copy (disabled via copyPublicDir: false)
+// with a version that swallows EBUSY errors from Dropbox file locks.
+const copyPublicFiles = {
+  name: 'copy-public-files',
+  closeBundle() {
+    copyDirSafe('public', 'dist')
+  },
+}
+
 const copyRubberbandWasm = {
   name: 'copy-rubberband-wasm',
   closeBundle() {
@@ -14,10 +32,7 @@ const copyRubberbandWasm = {
         'node_modules/rubberband-wasm/dist/rubberband.wasm',
         'dist/rubberband.wasm'
       )
-    } catch {
-      // Harmless if the file is already in place (manual copy or prior build),
-      // or if Dropbox/AV has a transient lock on the destination.
-    }
+    } catch {}
   },
 }
 
@@ -29,8 +44,12 @@ export default defineConfig({
         'src/audio-processor-rb.js',
       ],
     }),
+    copyPublicFiles,
     copyRubberbandWasm,
   ],
+  build: {
+    copyPublicDir: false,
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.js'],

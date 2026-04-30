@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0] — 2026-04-30 — Formant-preserving pitch shifting
+## [1.0.0] — 2026-04-30 — Formant-preserving pitch shifting
 
 ### What changed
 Replaced the SoundTouchJS pitch-shifting engine with the [Rubber Band Library](https://breakfastquay.com/rubberband/) (WASM), enabling formant-preserving pitch shifting. Voices no longer sound chipmunk-like when shifted up or boomy when shifted down.
