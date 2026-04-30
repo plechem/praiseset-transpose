@@ -163,7 +163,7 @@ Work through these in order and commit after each one.
 - MV3 service workers have no DOM access - all DOM work happens in content scripts only
 - Tailwind classes must match what the host page already loads - do not bundle a separate Tailwind stylesheet
 - Never expose technical errors to the user - handle failures silently or with a friendly neutral state
-- A privacy policy will be required for Chrome Web Store submission - flag as TODO in README
+- Privacy policy is live at https://praiseset.com/privacy-policy.asp — include this URL in the Chrome Web Store listing
 
 ### YouTube cross-origin audio (investigated, resolved)
 
