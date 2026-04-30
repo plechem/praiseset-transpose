@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.2.0] — 2026-04-30 — Formant-preserving pitch shifting
+
+### What changed
+Replaced the SoundTouchJS pitch-shifting engine with the [Rubber Band Library](https://breakfastquay.com/rubberband/) (WASM), enabling formant-preserving pitch shifting. Voices no longer sound chipmunk-like when shifted up or boomy when shifted down.
+
+### New features
+- **Formant-preserving pitch shifting** — uses Rubber Band's R3/Finer engine with `OptionFormantPreserved`. Vocal formant envelope is kept intact across all shifts.
+- **Independent speed and pitch** — speed changes no longer affect pitch (already the case in v0.1.0 via SoundTouch; preserved here). The effective pitch scale sent to Rubber Band compensates for `playbackRate`: `scale = 2^((desiredPitch - 12 * log2(speed)) / 12)`.
+- **Switchable engine** — `const PITCH_ENGINE` in `src/content-youtube.js` can be set to `'soundtouch'` to revert to the v0.1.0 engine without any other changes.
+
+### Architecture changes
+- `src/audio-processor-rb.js` (new) — drop-in `AudioWorkletProcessor` replacement using Rubber Band WASM. Same `pitch` / `enabled` message interface as `audio-processor.js`, plus a one-time `wasm-buffer` message carrying the WASM `ArrayBuffer`.
+- `src/content-youtube.js` — selects processor file and name based on `PITCH_ENGINE`; fetches `rubberband.wasm` via `chrome.runtime.getURL` and transfers the raw `ArrayBuffer` to the worklet (compiled inside the worklet via `WebAssembly.compile(buffer)` — transferring a pre-compiled `WebAssembly.Module` was unreliable in Chrome).
+- `vite.config.js` — added `audio-processor-rb.js` to `additionalInputs`; inline `copyRubberbandWasm` plugin copies `rubberband.wasm` from `node_modules/rubberband-wasm/dist/` to `dist/` at bundle time.
+- `manifest.json` — added `src/audio-processor-rb.js` and `rubberband.wasm` to `web_accessible_resources`.
+
+### Dependency
+- Added `rubberband-wasm` v3.3.0 (Daninet). GPL-2.0.
+
+### Licence change
+- Extension licence changed from MIT to **GPL-2.0-only** to satisfy the `rubberband-wasm` GPL-2.0 dependency.
+- `LICENSE` file added (SPDX short-form: `GPL-2.0-only`). Copyright Phil Le Cheminant / Canvas (canvas.je).
+- Source repository must be publicly accessible before Chrome Web Store submission of this version.
+
+### Known issues / future work
+- **Rubber Band startup silence** — ~20–40 frame pipeline fill period when the R3 engine initialises. Imperceptible in practice since setup happens before the user plays the video.
+- **Adapter stubs** — unchanged from v0.1.0.
+- **No persistence** — unchanged from v0.1.0 (by design).
+
+### Build
+```
+npm run build   # outputs to dist/
+npm test        # 63 unit tests (keyParser + pitchCalculator)
+```
+`rubberband.wasm` (265 KB) is copied to `dist/` automatically by the build.
+
+### Manifest permissions
+- Unchanged from v0.1.0, except `web_accessible_resources` now includes `src/audio-processor-rb.js` and `rubberband.wasm`.
+
+---
+
 ## [0.1.0] — 2026-04-29 — First working build
 
 ### What was built
@@ -25,7 +66,7 @@ Full end-to-end Chrome extension (MV3) for praiseset.com that adds automatic pit
 - `src/core/metadataReader.js` — reads `data-audio-key` / `data-selected-key` / `data-song-id` from the mount element; `observeMetadata()` watches for attribute changes.
 - `src/ui/controls.js` — renders controls into the mount point; injects a scoped `<style id="pt-styles">` into `<head>` once (avoids Tailwind dependency for responsive layout); re-render on key change preserves current speed.
 
-#### Praiseset side (Classic ASP)
+#### Praiseset side
 - `Song.asp` — added `YouTubeKey` property (reads `tblSongs.YouTubeKey` DB column; guarded with `On Error Resume Next` for backward compatibility).
 - `song-overview.asp` — declares `#praiseset-transpose-mount` div with `data-audio-key`, `data-selected-key`, `data-song-id` attributes immediately after the YouTube embed card; only rendered when a YouTube ID is present.
 - `song-overview-handler.js` — `applySelectedKey()` now updates `transposeMount.dataset.selectedKey = newKey` so the `MutationObserver` fires on keywheel and "most-used key" clicks.
@@ -35,7 +76,7 @@ Full end-to-end Chrome extension (MV3) for praiseset.com that adds automatic pit
 - **SoundTouch startup silence** — a few frames of silence (~2ms) when pitch shift is first enabled while the AudioWorklet pipeline warms up. Imperceptible in normal use.
 - **Adapter stubs** — `SpotifyAdapter.js` and `AppleMusicAdapter.js` exist as stubs with `// TODO` notes. Both platforms are sandboxed; Spotify is likely speed-only; Apple Music is untested.
 - **No persistence** — all controls reset to metadata-driven defaults on each page load (by design for v1).
-- **Privacy policy** — required before Chrome Web Store submission. Must be hosted at a public URL and entered in the store listing.
+- **Privacy policy** — required before Chrome Web Store submission. Addressed in v0.2.0.
 - **Icons** — declared in manifest as `icons/icon20.png`, `icons/icon48.png`, `icons/icon128.png` (sourced from `public/icons/`). The 20px file is declared at size `16`; Chrome scales it gracefully.
 
 ### Build
