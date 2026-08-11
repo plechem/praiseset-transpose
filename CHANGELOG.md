@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.0.1] — 2026-08-11 — Short domain support
+
+### What changed
+The extension now runs on Praiseset's short domain `prs.sh` as well as `praiseset.com`.
+
+### Manifest permissions
+- `host_permissions` — added `https://prs.sh/*` and `https://*.prs.sh/*`
+- `content_scripts` — the Praiseset content script (`src/content.js`) now matches the same two patterns alongside the existing `praiseset.com` patterns
+
+No other permissions changed. The YouTube iframe content script and `web_accessible_resources` are unaffected — both match on the YouTube origin regardless of the parent page.
+
+### Code changes
+None. `src/content.js` locates its mount point by element ID and detects the YouTube embed by iframe `src`; there are no hostname checks anywhere in `src/`, so the extension was already domain-agnostic.
+
+### Notes
+- Requires the Praiseset ASP side to render `#praiseset-transpose-mount` on `prs.sh` as well, if that domain serves the app directly rather than redirecting to `praiseset.com`.
+- Adding a host permission triggers Chrome Web Store re-review. The permission justification should explain that `prs.sh` is Praiseset's own short domain.
+
+---
+
 ## [1.0.0] — 2026-04-30 — Formant-preserving pitch shifting
 
 ### What changed

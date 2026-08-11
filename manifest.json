@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Praiseset Transpose",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Automatic pitch and speed controls for Praiseset song panels.",
   "icons": {
     "16": "icons/icon20.png",
@@ -12,6 +12,8 @@
   "host_permissions": [
     "https://praiseset.com/*",
     "https://*.praiseset.com/*",
+    "https://prs.sh/*",
+    "https://*.prs.sh/*",
     "https://www.youtube.com/*",
     "https://www.youtube-nocookie.com/*"
   ],
@@ -19,7 +21,9 @@
     {
       "matches": [
         "https://praiseset.com/*",
-        "https://*.praiseset.com/*"
+        "https://*.praiseset.com/*",
+        "https://prs.sh/*",
+        "https://*.prs.sh/*"
       ],
       "js": ["src/content.js"],
       "run_at": "document_idle"

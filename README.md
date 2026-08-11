@@ -14,6 +14,8 @@ When you open a song on Praiseset, the extension reads the song's original recor
 
 Controls are injected directly into the Praiseset song panel and styled to match the Praiseset UI.
 
+The extension runs on both `praiseset.com` and Praiseset's short domain `prs.sh`.
+
 ## Installation
 
 Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/gjbnnmjhihlhdcmhdghacpldgladcoef/).
