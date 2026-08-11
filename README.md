@@ -25,7 +25,7 @@ Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/gjb
 Requires [Node.js](https://nodejs.org) 18 or later.
 
 ```bash
-git clone https://github.com/[your-repo]/praiseset-transpose
+git clone https://github.com/plechem/praiseset-transpose
 cd praiseset-transpose
 npm install
 npm run build
